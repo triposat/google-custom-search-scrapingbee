@@ -4,7 +4,7 @@ This is a working Google Custom Search API alternative built on [ScrapingBee's G
 
 ## Why the old endpoint stops working
 
-Google's [Custom Search JSON API overview](https://developers.google.com/custom-search/v1/overview) says the API is closed to new customers. Existing customers have until January 1, 2027 to move to an alternative. A project without access gets a 403 error with the message "This project does not have the access to Custom Search JSON API."
+Google's [Custom Search JSON API overview](https://developers.google.com/custom-search/v1/overview) says the API is closed to new customers. Existing customers have until January 1, 2027 to move to an alternative. A project without access gets a 403 error with the message "This project does not have the access to Custom Search JSON API".
 
 Google recommends Vertex AI Search for up to 50 domains, and a contact form for full web search. This adapter serves both full web and site-restricted search from ScrapingBee's Google Search API.
 
