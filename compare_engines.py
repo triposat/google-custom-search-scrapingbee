@@ -28,7 +28,8 @@ def top10(side: dict, q: str) -> list[str]:
 
 
 def main(path: str) -> None:
-    queries = [line.strip() for line in open(path, encoding="utf-8") if line.strip()]
+    with open(path, encoding="utf-8") as f:
+        queries = [line.strip() for line in f if line.strip()]
     shared = same_first = 0
     for q in queries:
         old, new = top10(OLD, q), top10(NEW, q)

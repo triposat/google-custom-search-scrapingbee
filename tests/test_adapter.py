@@ -1,16 +1,12 @@
 """Offline tests: the ScrapingBee API and Google redirects are mocked."""
-import os
 import re
 from urllib.parse import urlencode
 
-os.environ.setdefault("SCRAPINGBEE_API_KEY", "test-scrapingbee-key")
-os.environ.setdefault("ADAPTER_KEY", "test-adapter-key")
+import httpx
+import pytest
+from fastapi.testclient import TestClient
 
-import httpx  # noqa: E402
-import pytest  # noqa: E402
-from fastapi.testclient import TestClient  # noqa: E402
-
-import cse_adapter  # noqa: E402
+import cse_adapter
 
 KEY = "test-adapter-key"
 calls = []
@@ -469,3 +465,42 @@ def test_requests_without_filters_skip_the_check(api):
     install(lambda r: httpx.Response(200, json=organic("https://docs.python.org/3/", url=None)))
     body = get(api, cx="dev-docs", q="asyncio").json()
     assert [i["link"] for i in body["items"]] == ["https://docs.python.org/3/"] and len(calls) == 1
+
+
+@pytest.mark.parametrize("value", ["high", "medium"])
+def test_deprecated_safe_values_turn_safesearch_on(api, value):
+    install(lambda r: httpx.Response(200, json=organic("https://docs.python.org/3/")))
+    assert get(api, cx="dev-docs", q="test", safe=value).status_code == 200
+    assert "safe=1" in calls[0]["extra_params"]
+
+
+def test_safe_undefined_falls_back_to_the_engine_setting(api):
+    install(lambda r: httpx.Response(200, json=organic("https://a.example/1")))
+    assert get(api, cx="web", q="test", safe="safeUndefined").status_code == 200
+    assert "safe=1" in calls[0]["extra_params"]  # the web engine defaults to active
+
+
+def test_unknown_safe_value_is_rejected(api):
+    install(lambda r: httpx.Response(200, json=organic("https://a.example/1")))
+    r = get(api, cx="web", q="test", safe="strict")
+    assert r.status_code == 400 and "safe=strict" in r.json()["error"]["message"]
+    assert calls == []
+
+
+def test_query_with_no_room_for_a_site_term_is_rejected(api):
+    install(lambda r: httpx.Response(200, json=organic("https://docs.python.org/3/")))
+    r = get(api, cx="dev-docs", q=" ".join(["word"] * 32))
+    assert r.status_code == 400
+    assert calls == []
+
+
+def test_only_google_redirects_are_fetched(api):
+    fetched = []
+
+    def goto(request):
+        fetched.append(str(request.url))
+        return httpx.Response(302, headers={"location": "https://docs.python.org/3/library/asyncio.html"})
+    install(lambda r: httpx.Response(200, json=organic(
+        "https://www.google.com/goto?url=abc", "https://evil.example/google.com/goto?url=x")), goto)
+    assert get(api, cx="web", q="test").status_code == 200
+    assert fetched == ["https://www.google.com/goto?url=abc"]

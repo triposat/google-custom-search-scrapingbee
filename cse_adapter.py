@@ -207,8 +207,9 @@ async def resolve(url: str) -> str:
     # redirect following has the destination in the Location header.
     if url.startswith("/goto?"):
         url = "https://www.google.com" + url
-    if "google.com/goto?" not in url:
-        return url
+    parts = urlparse(url)
+    if parts.hostname not in ("google.com", "www.google.com") or parts.path != "/goto":
+        return url  # only Google's own redirects are fetched
     try:
         r = await plain.get(url, follow_redirects=False)
         return r.headers.get("location", url)
@@ -338,8 +339,14 @@ async def cse_list(request: Request):
     if p.get("cx") not in RULES or not p.get("q"):
         return cse_error(400, "Request contains an invalid argument.")
     rules = RULES[p["cx"]]
+    if p.get("safe") == "safeUndefined":  # Custom Search falls back to the engine's setting
+        del p["safe"]
     p = {**rules["defaults"], **p}  # a parameter in the request wins
+    if p.get("safe") in ("high", "medium"):  # deprecated values that mean "active"
+        p["safe"] = "active"
     unsupported = sorted(k for k in p if k in UNSUPPORTED or k.startswith("img"))
+    if p.get("safe") not in (None, "active", "off"):
+        unsupported.append(f"safe={p['safe']}")
     if bool(p.get("lowRange")) != bool(p.get("highRange")):
         unsupported.append("lowRange/highRange")
     if unsupported:
@@ -351,6 +358,9 @@ async def cse_list(request: Request):
     start = start or 1  # some clients send start=0 for the first page
     if not 1 <= num <= 10 or start < 1 or start + num - 1 > 100:
         return cse_error(400, "Request contains an invalid argument.")
+    if rules["sites"] and term_count(build_query(p)) >= MAX_TERMS:
+        # No room is left for a site: term, so Google would drop it and ignore the sites.
+        return cse_error(400, "Query too long to restrict to the engine's sites.")
 
     per_page = 10 * len(queries(p, rules))  # one Google page from each site group
     page, offset = (start - 1) // per_page + 1, (start - 1) % per_page
