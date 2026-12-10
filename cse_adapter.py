@@ -11,6 +11,7 @@ import itertools
 import logging
 import os
 import re
+import secrets
 import time
 from urllib.parse import parse_qs, urlparse
 
@@ -334,7 +335,7 @@ def summarize(cx: str, start: int, items: int, made: list[dict]) -> None:
 @app.get("/customsearch/v1/siterestrict")  # Google's client libraries also call this path
 async def cse_list(request: Request):
     p = dict(request.query_params)
-    if p.get("key") != ADAPTER_KEY:
+    if not secrets.compare_digest((p.get("key") or "").encode(), ADAPTER_KEY.encode()):
         return cse_error(400, "API key not valid. Please pass a valid API key.")
     if p.get("cx") not in RULES or not p.get("q"):
         return cse_error(400, "Request contains an invalid argument.")

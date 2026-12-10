@@ -132,7 +132,7 @@ python -m pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-The 83 tests cover the response format, parameter translation, `safe` values, rejected parameters, Google's URL pattern table, path patterns and excluded sites, the 32-term split with Japanese term counting, queries too long for a `site:` term, engine defaults, paging without repeated or skipped results, the query cache, the per-request summary log, `/goto` resolution, retries with `Retry-After`, error mapping, the no-match flag, filter confirmation, and the `siterestrict` path.
+The 84 tests cover the response format, parameter translation, `safe` values, rejected parameters, Google's URL pattern table, path patterns and excluded sites, the 32-term split with Japanese term counting, queries too long for a `site:` term, engine defaults, paging without repeated or skipped results, the query cache, the per-request summary log, `/goto` resolution, retries with `Retry-After`, error mapping, the no-match flag, filter confirmation, and the `siterestrict` path.
 
 ## Scope
 

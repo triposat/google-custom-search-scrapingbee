@@ -512,3 +512,11 @@ def test_network_errors_are_logged_as_network_error(api, caplog):
     install(down)
     assert get(api, cx="web", q="test").status_code == 503
     assert summary(caplog)[-1].endswith("outcomes=network_error")
+
+
+def test_any_wrong_key_gets_a_400(api):
+    install(lambda r: httpx.Response(200, json=organic("https://a.example/1")))
+    for key in ("wrong", "ключ", ""):
+        r = api.get("/customsearch/v1", params={"key": key, "cx": "web", "q": "test"})
+        assert r.status_code == 400
+    assert calls == []
