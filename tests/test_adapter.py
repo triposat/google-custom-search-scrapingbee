@@ -1,4 +1,5 @@
 """Offline tests: the ScrapingBee API and Google redirects are mocked."""
+import logging
 import re
 from urllib.parse import urlencode
 
@@ -404,7 +405,6 @@ def summary(caplog):
 
 
 def test_request_summary_logs_outcomes_and_credits(api, caplog):
-    import logging
     caplog.set_level(logging.INFO, logger="uvicorn.error")
     replies = iter([
         organic("https://docs.python.org/a", *[f"https://off{i}.example/" for i in range(9)]),
@@ -418,7 +418,6 @@ def test_request_summary_logs_outcomes_and_credits(api, caplog):
 
 
 def test_request_summary_names_silent_failures(api, caplog):
-    import logging
     caplog.set_level(logging.INFO, logger="uvicorn.error")
     install(lambda r: httpx.Response(200, json=organic("https://a.example/", zero_results_for_original_query=True),
                                      headers={"spb-cost": "10"}))
@@ -431,7 +430,6 @@ def test_request_summary_names_silent_failures(api, caplog):
 
 
 def test_unconfirmed_filters_are_retried_then_reported(api, caplog):
-    import logging
     caplog.set_level(logging.INFO, logger="uvicorn.error")
     # The response's meta_data.url is missing, so nothing confirms the filters.
     install(lambda r: httpx.Response(200, json=organic("https://a.example/", url=None),
@@ -504,3 +502,13 @@ def test_only_google_redirects_are_fetched(api):
         "https://www.google.com/goto?url=abc", "https://evil.example/google.com/goto?url=x")), goto)
     assert get(api, cx="web", q="test").status_code == 200
     assert fetched == ["https://www.google.com/goto?url=abc"]
+
+
+def test_network_errors_are_logged_as_network_error(api, caplog):
+    caplog.set_level(logging.INFO, logger="uvicorn.error")
+
+    def down(request):
+        raise httpx.ConnectError("connection refused", request=request)
+    install(down)
+    assert get(api, cx="web", q="test").status_code == 503
+    assert summary(caplog)[-1].endswith("outcomes=network_error")

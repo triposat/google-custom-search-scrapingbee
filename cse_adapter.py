@@ -379,6 +379,7 @@ async def cse_list(request: Request):
         summarize(p["cx"], start, 0, made)
         return cse_error(code if code in (400, 429) else 503, f"Upstream returned {code}")
     except httpx.HTTPError as exc:
+        made.append({"credits": 0, "outcome": "network_error"})  # no response arrived
         summarize(p["cx"], start, 0, made)
         return cse_error(503, f"Upstream search failed: {exc.__class__.__name__}")
     except Unfiltered as exc:
