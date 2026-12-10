@@ -59,7 +59,7 @@ $env:ADAPTER_KEY = "choose-a-long-random-string"
 python -m uvicorn cse_adapter:app --port 8000 --no-access-log
 ```
 
-If PowerShell refuses to run `Activate.ps1`, run `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser` once.
+If PowerShell's execution policy blocks `Activate.ps1`, run `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser` once.
 
 `choose-a-long-random-string` is the sample key the examples send. Before other machines can reach the adapter, set `ADAPTER_KEY` to your own long random value. The server keeps this terminal busy, so run the next commands in a second terminal, in the same folder, after you activate the virtual environment again.
 
