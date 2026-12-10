@@ -14,7 +14,7 @@ Google recommends Vertex AI Search for up to 50 domains, and a contact form for 
 - Keeps each engine's control panel setup in `ENGINES`: **Sites to search** and **Sites to exclude** as URL patterns, plus settings such as SafeSearch as `defaults`. An engine without sites runs a full web search.
 - Matches URL patterns by the rules on Google's [help page](https://support.google.com/programmable-search/answer/12397162). The tests check every cell of its pattern table.
 - Splits long site lists so each query's `site:` terms stay within Google's 32-term limit. In live checks, Google ignored every term after the 32nd without an error, so the last sites of a long `site:` group never appeared. Excluded sites go at the end of the query, and the adapter filters them from results even when Google drops them. In Chinese, Japanese, Thai, and other scripts written without spaces, the adapter counts each character as a term, because Google still counts terms there. A query too long to leave room for 1 `site:` term gets a 400.
-- Translates Custom Search parameters into a ScrapingBee request: `start`, `num`, `gl`, `hl`, `dateRestrict`, `safe`, `filter`, `siteSearch`, `exactTerms`, `excludeTerms`, `orTerms`, `fileType`, `lowRange`, and `highRange`.
+- Translates Custom Search parameters into a ScrapingBee request: `start`, `num`, `gl`, `hl`, `dateRestrict`, `safe`, `filter`, `siteSearch`, `siteSearchFilter`, `exactTerms`, `excludeTerms`, `orTerms`, `hq`, `fileType`, `lowRange`, and `highRange`.
 - Treats the deprecated `safe=high` and `safe=medium` as `active`, and `safe=safeUndefined` as the engine's setting. Other `safe` values get a 400.
 - Filters every result against the engine's patterns, paths and excluded sites included, because `site:` in the query doesn't always restrict results. On an engine with **Sites to search**, a page with fewer than half of its results in scope is retried once.
 - Resolves Google `/goto` redirect URLs to destination URLs with a direct request to `www.google.com`, and drops links that are still Google redirect URLs.
@@ -119,7 +119,7 @@ In PowerShell, set each variable with `$env:NAME = "value"`. Expect some differe
 
 ## Credit cost
 
-Each search is one [Google Search API](https://www.scrapingbee.com/documentation/google-api/) call per site group. Longer queries leave less room for `site:` terms, so an engine's sites split into more groups and more calls. Light requests are the default, and the documentation lists the credits for each request option. A repeated query makes no call while it is cached. The server log prints the `spb-cost` and `spb-request-id` headers of every call. Quote the request ID to ScrapingBee support when a result needs tracing. Each client request that passes validation also gets one summary line, `request cx=… items=… scrapingbee_calls=… credits=… outcomes=…`. The outcomes are `ok`, `off_scope`, `no_match`, `empty`, `unfiltered`, `http_<code>`, `network_error`, or `cached`. Watch `off_scope`, `no_match`, `empty`, and `unfiltered`, because they all come from responses with status 200. Choose the plan based on the logged credits divided by client requests, and pick it on the [pricing page](https://www.scrapingbee.com/pricing/).
+Each search is one [Google Search API](https://www.scrapingbee.com/documentation/google-api/) call per site group. Longer queries leave less room for `site:` terms, so an engine's sites split into more groups and more calls. Light requests are the default, and the documentation lists the credits for each request option. A repeated query makes no call while it is cached. The server log prints the `spb-cost` and `spb-request-id` headers of every call. Quote the request ID to ScrapingBee support when a result needs tracing. Each client request that passes validation also gets one summary line, `request cx=… items=… scrapingbee_calls=… credits=… outcomes=…`. The outcomes are `ok`, `off_scope`, `no_match`, `empty`, `unfiltered`, `http_<code>`, `network_error`, or `cached`. Watch `off_scope`, `no_match`, `empty`, and `unfiltered`, because they all come from responses with status 200. Choose the plan on the [pricing page](https://www.scrapingbee.com/pricing/) from the logged credits divided by client requests.
 
 Each plan includes a fixed number of concurrent requests, listed on the pricing page. A request over the limit gets an unbilled 429 with a `Retry-After` header. The adapter waits up to 60 seconds for a free slot, so size batch workers to the plan's limit divided by the site groups per search.
 
@@ -136,7 +136,7 @@ The 84 tests cover the response format, parameter translation, `safe` values, re
 
 ## Scope
 
-- `totalResults` counts the returned items, so a loop that counts pages from `totalResults` stops after the first page. Loop on `queries.nextPage`.
+- `totalResults` counts the returned items, so a pagination loop that uses `totalResults` stops after the first page. Loop on `queries.nextPage`.
 - Items have no `pagemap`, and fields such as `spelling`, `formattedTotalResults`, and `searchTime` are missing.
 - A Google search results page has about 10 organic results, often fewer, so `num=10` can return fewer items.
 - Send image searches directly to ScrapingBee's `search_type=images`, which returns image results in its own format.
