@@ -1,0 +1,12 @@
+rate limit
+cors preflight
+connection timeout
+unicode decode error
+websocket close code
+memory leak
+async await
+json parse error
+regex lookahead
+http 429
+utf-8 encoding
+file upload

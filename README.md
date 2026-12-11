@@ -106,7 +106,7 @@ To find callers outside your repositories, open Metrics Explorer in Cloud Monito
 
 ## Compare before the cutover
 
-`compare_engines.py` sends the same queries to two Custom Search endpoints and reports how many top-10 results they share. Run it while your Custom Search key still works. First, create `queries.txt` with one query per line, such as real queries from your logs. Then run:
+`compare_engines.py` sends the same queries to two Custom Search endpoints and reports how many top-10 results they share. Run it while your Custom Search key still works. First, create `queries.txt` with one query per line, such as real queries from your logs. [examples/queries.txt](examples/queries.txt) is a sample with 12 developer queries. Then run:
 
 ```bash
 python -m pip install -r requirements-dev.txt
