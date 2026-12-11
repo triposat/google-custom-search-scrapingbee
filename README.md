@@ -1,6 +1,6 @@
 # Google Custom Search API Alternative
 
-This is a working Google Custom Search API alternative built on [ScrapingBee's Google Search API](https://www.scrapingbee.com/features/google/). It answers on the same `/customsearch/v1` path, accepts Custom Search parameters, and returns Custom Search-shaped JSON. Code that called the Custom Search JSON API changes its base URL and key, and keeps most of the rest.
+This is a working Google Custom Search API alternative built on [ScrapingBee's Google Search API](https://www.scrapingbee.com/features/google/). It answers on the same `/customsearch/v1` path, accepts most Custom Search parameters, and returns Custom Search-shaped JSON. Code that called the Custom Search JSON API changes its base URL and key, and keeps most of the rest.
 
 ## Why the old endpoint stops working
 

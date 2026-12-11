@@ -2,7 +2,7 @@
 
 Point existing Custom Search code at this server instead of
 https://www.googleapis.com or https://customsearch.googleapis.com and keep
-the request and response format.
+most of the request and response format.
 """
 import asyncio
 import contextvars
